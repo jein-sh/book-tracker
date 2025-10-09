@@ -1,0 +1,35 @@
+{
+  "name": "book-tracker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint --ext .js,.vue src",
+    "lint:fix": "eslint --ext .js,.vue src --fix",
+    "format": "prettier --write .",
+    "deploy": "npm run build && copy dist\\index.html dist\\404.html && gh-pages -d dist"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.58.0",
+    "gh-pages": "^6.3.0",
+    "pinia": "^3.0.3",
+    "vue": "^3.5.21",
+    "vue-inline-svg": "^4.0.1",
+    "vue-router": "^4.5.1",
+    "vue3-select": "^0.1.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.36.0",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "eslint": "^9.36.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.4",
+    "eslint-plugin-vue": "^10.5.0",
+    "globals": "^16.4.0",
+    "prettier": "^3.6.2",
+    "vite": "^7.1.7"
+  }
+}
