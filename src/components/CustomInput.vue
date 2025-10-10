@@ -78,7 +78,7 @@ import { ref, computed } from 'vue'
   font-family: 'Inter', 'Arial', sans-serif;
   font-style: normal;
   font-weight: 400;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 17px;
   color: #0A0A0A;
 }

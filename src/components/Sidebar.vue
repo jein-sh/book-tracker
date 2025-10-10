@@ -43,7 +43,7 @@
       </div>
     </div>
     <div class="sidebar__item">
-      <div class="goal">
+      <RouterLink to="/add#goal" class="goal">
         <div class="goal__title">
           <inline-svg :src="goalIcon"/>
           <span>Цель {{ year }}</span>
@@ -56,7 +56,7 @@
           <span :style="`width:${goalsStore.progressPercentage}%;`"></span>
         </div>
         <div class="goal__percent">{{goalsStore.progressPercentage}}% выполнено</div>
-      </div>
+      </RouterLink>
     </div>
     <div class="sidebar__item reading" v-if="inProgressBooks?.length">
       <h2 class="reading__title">Сейчас читаю</h2>
@@ -318,6 +318,7 @@ const totalBooks = computed(() => booksStore.books.length)
   color: #030213;
 }
 .goal {
+  display: block;
   padding: 16px;
   background: var(--gradient-light);
   border-radius: 14px;

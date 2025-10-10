@@ -6,7 +6,7 @@
       <p class="hero__text">Сохрани свои любимые книги</p>
       <div class="hero__wrap">
         <div class="hero__left">
-          <div class="goal">
+          <RouterLink to="/add#goal" class="goal">
             <div class="goal__title">Цель на {{year}} год</div>
             <div class="goal__progress-star">
               <inline-svg :src="starIcon" />
@@ -18,7 +18,7 @@
             <div class="goal__done">{{ goalsStore.readBooks }} {{ pluralize(goalsStore.readBooks, ['книга', 'книги', 'книг']) }} {{ pluralize(goalsStore.readBooks, ['прочитана', 'прочитаны', 'прочитаны']) }}</div>
             <div class="goal__percent">{{goalsStore.progressPercentage}}% от цели</div>
             <div class="goal__text">Для достижения цели еще {{ goalsStore.remainingBooks }} {{ pluralize(goalsStore.remainingBooks, ['книга', 'книги', 'книг']) }}!</div>
-          </div>
+          </RouterLink>
           <div class="reading" v-if="inProgressBooks.length">
             <h2 class="title">Текущие книги</h2>
             <div class="reading__list">

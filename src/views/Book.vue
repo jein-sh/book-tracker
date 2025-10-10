@@ -264,6 +264,7 @@ async function confirmDelete() {
     grid-row: 2 / 5;
 }
 .book__details {
+    position: relative;
     padding: 24px;
     background: rgba(255, 255, 255, 0.8);
     box-shadow: 0px 4px 6px -1px rgba(0, 0, 0, 0.1), 0px 2px 4px -2px rgba(0, 0, 0, 0.1);
@@ -271,7 +272,6 @@ async function confirmDelete() {
     border-radius: 14px;
 }
 .book__detail {
-    position: relative;
     font-weight: 500;
     font-size: 19px;
     line-height: 28px;

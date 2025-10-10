@@ -76,7 +76,7 @@
 
       <div class="divider"></div>
 
-      <div class="goal-block">
+      <div class="goal-block" id="goal">
         <Logo
           mod="small"
           color="violet"
@@ -273,16 +273,19 @@ async function setGoal() {
   --vs-padding: 5px 17px;
   --vs-border: none;
   --vs-border-radius: 8px;
-  --vs-font-size: 14px;
+  --vs-font-size: 16px;
   --vs-font-weight: 400;
   --vs-font-family: inherit;
   --vs-text-color: #0a0a0a;
   --vs-line-height: 17px;
-  --vs-placeholder-color: #717182;
+  --vs-search-input-color: #717182;
   --vs-background-color: #fff;
+  --vs-border-color: transparent;
   --vs-outline-width: 1px;
   --vs-outline-color: transparent;
   --vs-menu-background: #cbfbf1;
+  --vs-dropdown-option--active-bg: var(--color-green);
+  --vs-dropdown-option--selected-bg: var(--color-green);
 }
 .upload {
   display: flex;
@@ -355,6 +358,7 @@ async function setGoal() {
   height: 36px;
   padding: 5px 17px;
   background: #ffffff;
+  color: var(--color-dark);
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 8px;
   transition: opacity 0.3s ease;
