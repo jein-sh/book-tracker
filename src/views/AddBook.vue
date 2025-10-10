@@ -273,7 +273,7 @@ async function setGoal() {
   --vs-padding: 5px 17px;
   --vs-border: none;
   --vs-border-radius: 8px;
-  --vs-font-size: 16px;
+  --vs-font-size: 14px;
   --vs-font-weight: 400;
   --vs-font-family: inherit;
   --vs-text-color: #0a0a0a;
@@ -286,6 +286,12 @@ async function setGoal() {
   --vs-menu-background: #cbfbf1;
   --vs-dropdown-option--active-bg: var(--color-green);
   --vs-dropdown-option--selected-bg: var(--color-green);
+  --vs-open-indicator-color: #717182;
+}
+@media(max-width:767px) {
+  .custom-select__vue {
+    --vs-font-size: 16px;
+  }
 }
 .upload {
   display: flex;

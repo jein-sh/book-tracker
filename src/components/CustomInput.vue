@@ -78,7 +78,7 @@ import { ref, computed } from 'vue'
   font-family: 'Inter', 'Arial', sans-serif;
   font-style: normal;
   font-weight: 400;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 17px;
   color: #0A0A0A;
 }
@@ -114,5 +114,10 @@ import { ref, computed } from 'vue'
   width: 100%;
   height: 100%;
   transition: opacity 0.3s ease;
+}
+@media(max-width:767px) {
+  .custom-input input {
+    font-size: 16px;
+  }
 }
 </style>

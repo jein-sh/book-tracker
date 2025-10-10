@@ -177,14 +177,20 @@ function getCount(filter) {
 .search input:focus {
   outline: none;
 }
-.no-icon::-webkit-search-decoration,
-.no-icon::-webkit-search-cancel-button,
-.no-icon::-webkit-search-results-button,
-.no-icon::-webkit-search-results-decoration {
+input[type="search"] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  border-radius: 0;
+  outline: none;
+}
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
   display: none;
 }
-.no-icon[type="search"] {
-  -moz-appearance: textfield;
+input[type="search"]::-moz-search-results-decoration {
+  display: none;
 }
 .books {
   display: grid;
