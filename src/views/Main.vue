@@ -9,7 +9,7 @@
           <div class="goal">
             <div class="goal__title">Цель на {{year}} год</div>
             <div class="goal__progress-star">
-              <inline-svg :src="staIcon" />
+              <inline-svg :src="starIcon" />
               <span>{{ goalsStore.progressText }}</span>
             </div>
             <div class="goal__progress-bar">

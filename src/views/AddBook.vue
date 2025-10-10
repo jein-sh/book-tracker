@@ -116,11 +116,11 @@ import Button from '@/components/Button.vue'
 import Logo from '@/components/Logo.vue'
 import VSelect from 'vue3-select'
 import 'vue3-select/dist/vue3-select.css'
-
 import { ref, onMounted, computed } from 'vue'
 import { useGoalsStore } from '@/stores/goalStore'
 import { useBooksStore } from '@/stores/bookStore'
 import { useGenreStore } from '@/stores/genreStore'
+import { useRouter } from 'vue-router'
 import { toast } from 'vue3-toastify'
 import 'vue3-toastify/dist/index.css'
 
@@ -133,6 +133,8 @@ const author = ref('')
 const genreId = ref(null)
 const imageUrl = ref('')
 const loading = ref(false)
+const goalLoading = ref(false)
+const router = useRouter()
 
 const genreStore = useGenreStore()
 const goalsStore = useGoalsStore()
@@ -185,7 +187,7 @@ async function addNewBook() {
 
   loading.value = true
   try {
-    await booksStore.addBook({
+    const newBook = await booksStore.addBook({
       title: title.value,
       author: author.value,
       genre_id: genreId.value?.id || null,
@@ -196,6 +198,11 @@ async function addNewBook() {
     author.value = ''
     genreId.value = null
     imageUrl.value = ''
+
+    if (newBook?.id) {
+      router.push(`/book/${newBook.id}`)
+    }
+
   } catch (err) {
     toast.error('Ошибка при добавлении книги')
     console.error(err)

@@ -48,6 +48,7 @@ export const useBooksStore = defineStore('books', {
             else if (data && data.length) {
                 this.books.unshift(data[0])
                 this.filteredBooks.unshift(data[0])
+                return data[0]
             }
         },
 

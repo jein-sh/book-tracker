@@ -271,6 +271,7 @@ async function confirmDelete() {
     border-radius: 14px;
 }
 .book__detail {
+    position: relative;
     font-weight: 500;
     font-size: 19px;
     line-height: 28px;
