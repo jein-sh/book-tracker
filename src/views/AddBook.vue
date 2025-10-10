@@ -157,26 +157,34 @@ const pluralize = (count, forms) => {
   return forms[2]
 }
 
-const onFileChange =(event) => {
+const onFileChange = async (event) => {
   const file = event.target.files[0]
-  if (file) {
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Файл слишком большой (максимум 5 МБ)')
-      return
-    }
-    imageUrl.value = URL.createObjectURL(file)
+  if (!file) return
+
+  if (file.size > 5 * 1024 * 1024) {
+    toast.error('Файл слишком большой (максимум 5 МБ)')
+    return
   }
+
+  loading.value = true
+
+  const url = await booksStore.uploadBookCover(file)
+  if (url) {
+    imageUrl.value = url
+    toast.success('Обложка успешно загружена!')
+  } else {
+    toast.error('Ошибка при загрузке обложки')
+  }
+  
+  loading.value = false
 }
 
 const onDrop = (event) => {
   const file = event.dataTransfer.files[0]
-  if (file) {
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Файл слишком большой (максимум 5 МБ)')
-      return
-    }
-    imageUrl.value = URL.createObjectURL(file)
-  }
+  if (!file) return
+
+  const uploadEvent = { target: { files: [file] } }
+  onFileChange(uploadEvent)
 }
 
 async function addNewBook() {

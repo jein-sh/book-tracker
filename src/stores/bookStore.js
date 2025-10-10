@@ -2,6 +2,27 @@ import { defineStore } from 'pinia'
 import { supabase } from '@/supabase'
 import { useAuthStore } from './authStore'
 
+const cyrillicToLatinMap = {
+    А: "A", а: "a", Б: "B", б: "b", В: "V", в: "v", Г: "G", г: "g",
+    Д: "D", д: "d", Е: "E", е: "e", Ё: "Yo", ё: "yo", Ж: "Zh", ж: "zh",
+    З: "Z", з: "z", И: "I", и: "i", Й: "Y", й: "y", К: "K", к: "k",
+    Л: "L", л: "l", М: "M", м: "m", Н: "N", н: "n", О: "O", о: "o",
+    П: "P", п: "p", Р: "R", р: "r", С: "S", с: "s", Т: "T", т: "t",
+    У: "U", у: "u", Ф: "F", ф: "f", Х: "Kh", х: "kh", Ц: "Ts", ц: "ts",
+    Ч: "Ch", ч: "ch", Ш: "Sh", ш: "sh", Щ: "Sch", щ: "sch", Ъ: "", ъ: "",
+    Ы: "Y", ы: "y", Ь: "", ь: "", Э: "E", э: "e", Ю: "Yu", ю: "yu",
+    Я: "Ya", я: "ya"
+}
+
+const translit = (text) => {
+    return text.split('').map(char => cyrillicToLatinMap[char] || char).join('')
+}
+
+const sanitizeFileName = (name) => {
+    return translit(name)
+        .replace(/[^a-zA-Z0-9._-]/g, '_')
+}
+
 export const useBooksStore = defineStore('books', {
     state: () => ({
         books: [],
@@ -94,6 +115,29 @@ export const useBooksStore = defineStore('books', {
                 b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)
             )
         },
+
+        async uploadBookCover(file) {
+            if (!file) return null;
+
+            const auth = useAuthStore();
+            const safeName = sanitizeFileName(file.name)
+            const fileName = `${auth.user.id}-${Date.now()}-${safeName}`;
+
+            const { data, error } = await supabase.storage
+                .from('covers')
+                .upload(fileName, file);
+
+            if (error) {
+                console.error('Ошибка при загрузке обложки:', error);
+                return null;
+            }
+
+            const { data: publicUrl } = supabase.storage
+                .from('covers')
+                .getPublicUrl(data.path);
+
+            return publicUrl.publicUrl;
+        }
     },
 
     getters: {
