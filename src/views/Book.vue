@@ -334,9 +334,16 @@ async function confirmDelete() {
     .book {
         grid-template-columns: 1fr;
     }
+    .book__head {
+        grid-template-columns: 1fr;
+    }
     .book__note {
         grid-column: auto;
         grid-row: auto;
+    }
+    .book__title {
+        font-size: 24px;
+        line-height: 28px;
     }
 }
 
