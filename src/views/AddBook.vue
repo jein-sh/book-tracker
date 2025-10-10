@@ -44,7 +44,7 @@
               placeholder="Вставьте ссылку на изображение"
             />
 
-            <div
+            <label
               class="upload"
               @dragover.prevent
               @drop.prevent="onDrop"
@@ -55,7 +55,7 @@
                 <div v-else class="upload__icon">
                     <inline-svg   :src="uploadIcon" />
                 </div>
-              <label for="input_file" class="upload__title">Загрузить обложку книги</label>
+              <span class="upload__title">Загрузить обложку книги</span>
               <input
                 id="input_file"
                 type="file"
@@ -64,12 +64,12 @@
                 class="visually-hidden"
               />
               <div class="upload__text">Перетащите файл или нажмите для выбора • Макс. 5МБ</div>
-            </div>
+            </label>
 
 
             <p class="form__text">Загрузите файл изображения или вставьте ссылку</p>
 
-            <Button :text="loading ? 'Добавление...' : 'Добавить книгу'" :disabled="loading" type="submit" />
+            <Button text="Добавить книгу" :icon="saveIcon" :loading="loading" :disabled="loading" type="submit" />
           </div>
         </form>
       </div>
@@ -100,7 +100,7 @@
           <div class="goal-block__progress-bar">
             <span :style="`width:${goalsStore.progressPercentage}%;`"></span>
           </div>
-          <p class="goal-block__progress-text">Осталось прочитать {{ goalsStore.remainingBooks }} книг!</p>
+          <p class="goal-block__progress-text">Осталось прочитать {{ goalsStore.remainingBooks }} {{ pluralize(goalsStore.remainingBooks, ['книгу', 'книги', 'книг']) }}!</p>
         </div>
       </div>
     </div>
@@ -121,9 +121,12 @@ import { ref, onMounted, computed } from 'vue'
 import { useGoalsStore } from '@/stores/goalStore'
 import { useBooksStore } from '@/stores/bookStore'
 import { useGenreStore } from '@/stores/genreStore'
+import { toast } from 'vue3-toastify'
+import 'vue3-toastify/dist/index.css'
 
 const targetIcon = new URL('@/assets/svg/target.svg', import.meta.url).href
 const uploadIcon = new URL('@/assets/svg/upload.svg', import.meta.url).href
+const saveIcon = new URL('@/assets/svg/save.svg', import.meta.url).href
 
 const title = ref('')
 const author = ref('')
@@ -142,34 +145,63 @@ const goalPlaceholder = computed(() => {
   return goalsStore.goal ? goalsStore.goal.books_goal.toString() : 'Введите количество книг'
 })
 
-function onFileChange(event) {
+const pluralize = (count, forms) => {
+  const num = Number(count);
+  const mod10 = num % 10
+  const mod100 = num % 100
+
+  if (mod10 === 1 && mod100 !== 11) return forms[0]
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return forms[1]
+  return forms[2]
+}
+
+const onFileChange =(event) => {
   const file = event.target.files[0]
   if (file) {
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Файл слишком большой (максимум 5 МБ)')
+      return
+    }
     imageUrl.value = URL.createObjectURL(file)
   }
 }
 
-function onDrop(event) {
+const onDrop = (event) => {
   const file = event.dataTransfer.files[0]
   if (file) {
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Файл слишком большой (максимум 5 МБ)')
+      return
+    }
     imageUrl.value = URL.createObjectURL(file)
   }
 }
 
 async function addNewBook() {
-  loading.value = true
-  await booksStore.addBook({
-    title: title.value,
-    author: author.value,
-    genre_id: genreId.value?.id || null,
-    image_url: imageUrl.value || null,
-  })
-  loading.value = false
+  if (!title.value.trim() || !author.value.trim()) {
+    toast.warning('Введите название и автора книги')
+    return
+  }
 
-  title.value = ''
-  author.value = ''
-  genreId.value = null
-  imageUrl.value = ''
+  loading.value = true
+  try {
+    await booksStore.addBook({
+      title: title.value,
+      author: author.value,
+      genre_id: genreId.value?.id || null,
+      image_url: imageUrl.value || null,
+    })
+    toast.success('Книга успешно добавлена!')
+    title.value = ''
+    author.value = ''
+    genreId.value = null
+    imageUrl.value = ''
+  } catch (err) {
+    toast.error('Ошибка при добавлении книги')
+    console.error(err)
+  } finally {
+    loading.value = false
+  }
 }
 
 onMounted(async () => {
@@ -180,7 +212,20 @@ onMounted(async () => {
 })
 
 async function setGoal() {
-  await goalsStore.setGoal(booksGoal.value, year)
+  if (booksGoal.value <= 0) {
+    toast.warning('Введите корректное количество книг (больше 0)')
+    return
+  }
+
+  goalLoading.value = true
+  try {
+    await goalsStore.setGoal(booksGoal.value, year)
+    toast.success('Цель успешно обновлена!')
+  } catch (err) {
+    toast.error('Ошибка при обновлении цели')
+  } finally {
+    goalLoading.value = false
+  }
 }
 </script>
 
@@ -240,6 +285,7 @@ async function setGoal() {
   background: #ffffff;
   border: 2px dashed #cad5e2;
   border-radius: 10px;
+  cursor: pointer;
 }
 .upload__icon {
   display: flex;
@@ -258,12 +304,13 @@ async function setGoal() {
   font-size: 14px;
   line-height: 20px;
   color: #314158;
-  cursor: pointer;
+  text-align: center;
 }
 .upload__text {
   font-size: 12px;
   line-height: 16px;
   color: #62748e;
+  text-align: center;
 }
 .preview {
   margin-top: 12px;
@@ -301,9 +348,13 @@ async function setGoal() {
   height: 36px;
   padding: 5px 17px;
   background: #ffffff;
-  opacity: 0.5;
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 8px;
+  transition: opacity 0.3s ease;
+  cursor: pointer;
+}
+.goal-block__btn:hover {
+  opacity: 0.5;
 }
 .goal-block__progress {
   display: flex;
@@ -346,5 +397,10 @@ async function setGoal() {
   line-height: 16px;
   color: #62748e;
   margin: 0;
+}
+@media(max-width:559px) {
+  .goal-block__set {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

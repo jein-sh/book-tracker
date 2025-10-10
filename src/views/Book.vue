@@ -39,7 +39,7 @@
                 <form v-if="isEditingNote" @submit.prevent="saveNote">
                     <CustomTextarea v-model="editableBook.note"/>
                     <div class="book__btns">
-                        <Button text="Сохранить" mod="black" type="submit"/>
+                        <Button text="Сохранить" :loading="loading" mod="black" type="submit"/>
                         <Button text="Отмена" mod="white" @click="cancelEdit('note')"/>
                     </div>
                 </form>
@@ -54,37 +54,40 @@
             <form v-if="isEditingProgress" @submit.prevent="saveProgress">
                 <CustomInput             
                     type="number"
-                    v-model.number="editableBook.progress"  
+                    v-model.number="editableBook.progress" 
+                    min="0"
+                    max="100" 
                 />
                 <div class="book__btns">
-                    <Button text="Сохранить" mod="black" type="submit"/>
+                    <Button text="Сохранить" :loadong="loading" mod="black" type="submit"/>
                     <Button text="Отмена" mod="white" @click="cancelEdit('progress')"/>
                 </div>
             </form>
             <Progress v-else :percent="book.progress"/>
         </div>
 
-        <Button text="Прочитано" mod="green"  :icon="checkIcon" @click="checkDone" />
+        <Button text="Прочитано" mod="green" :loadong="loading" :icon="checkIcon" @click="checkDone" />
 
-        <Button text="Удалить" mod="red" @click="confirmDelete" />
+        <Button text="Удалить" mod="red" :loadong="loading" @click="confirmDelete" />
       </div>
   </main>
   <Sidebar />
 </template>
 
 <script setup>
-    import { onMounted, ref, computed}  from 'vue';
-  import Button from '@/components/Button.vue';
-  import Status from '@/components/Status.vue';
-  import Progress from '@/components/Progress.vue';
-  import Header from '@/components/Header.vue';
-  import Sidebar from '@/components/Sidebar.vue';
-
-
+import { onMounted, ref, computed}  from 'vue';
 import { useRoute, useRouter } from 'vue-router'
 import { useBooksStore } from '@/stores/bookStore'
+import { toast } from 'vue3-toastify'
+import 'vue3-toastify/dist/index.css'
+
 import CustomInput from '@/components/CustomInput.vue';
 import CustomTextarea from '@/components/CustomTextarea.vue';
+import Button from '@/components/Button.vue';
+import Status from '@/components/Status.vue';
+import Progress from '@/components/Progress.vue';
+import Header from '@/components/Header.vue';
+import Sidebar from '@/components/Sidebar.vue';
 
 const checkIcon = new URL('@/assets/svg/check.svg', import.meta.url).href
 const editIcon = new URL('@/assets/svg/edit.svg', import.meta.url).href
@@ -97,26 +100,33 @@ const book = ref(null)
 const editableBook = ref({})
 const isEditingNote = ref(false)
 const isEditingProgress = ref(false)
+const loading = ref(false)
 
 const props = defineProps({
   id: { type: String, required: true } 
 })
 
 onMounted(async () => {
-  const id = route.params.id
+  try {
+    loading.value = true
+    const id = route.params.id
     if (!booksStore.books.length) {
-    await booksStore.fetchBooks()
+      await booksStore.fetchBooks()
+    }
+    book.value = booksStore.books.find((b) => b.id === id)
+    editableBook.value = { ...book.value }
+  } catch (error) {
+    toast.error('Ошибка при загрузке книги', { autoClose: 2000 })
+  } finally {
+    loading.value = false
   }
-  book.value = booksStore.books.find(b => b.id === id)
-  editableBook.value = { ...book.value }
 })
 
 const status = computed(() => {
-  const progress = book.progress
-
-  if (progress === 100) return 'done' 
+  const progress = book.value?.progress ?? 0
+  if (progress === 100) return 'done'
   if (progress === 0) return 'wait'
-  return 'progress' 
+  return 'progress'
 })
 
 const toggleEdit = (field) => {
@@ -131,35 +141,60 @@ const cancelEdit = (field) => {
 }
 
 async function saveNote() {
-  await booksStore.updateBook(book.value.id, { note: editableBook.value.note })
-  book.value.note = editableBook.value.note
-  isEditingNote.value = false
+  try {
+    await booksStore.updateBook(book.value.id, { note: editableBook.value.note })
+    book.value.note = editableBook.value.note
+    isEditingNote.value = false
+    toast.success('Заметка сохранена', { autoClose: 2000 })
+  } catch (error) {
+    toast.error('Ошибка при сохранении заметки')
+  }
 }
 
 async function saveRating() {
-  await booksStore.updateBook(book.value.id, { rating: editableBook.value.rating })
-  book.value.rating = editableBook.value.rating
+  try {
+    await booksStore.updateBook(book.value.id, { rating: editableBook.value.rating })
+    book.value.rating = editableBook.value.rating
+    toast.success('Оценка сохранена', { autoClose: 1500 })
+  } catch (error) {
+    toast.error('Ошибка при сохранении оценки')
+  }
 }
 
 async function saveProgress() {
-  if (editableBook.value.progress < 0 || editableBook.value.progress > 100) return
-  await booksStore.updateBook(book.value.id, { progress: editableBook.value.progress })
-  book.value.progress = editableBook.value.progress
-  isEditingProgress.value = false
+  try {
+    if (editableBook.value.progress < 0 || editableBook.value.progress > 100) {
+      toast.warning('Прогресс должен быть от 0 до 100')
+      return
+    }
+    await booksStore.updateBook(book.value.id, { progress: editableBook.value.progress })
+    book.value.progress = editableBook.value.progress
+    isEditingProgress.value = false
+    toast.success('Прогресс обновлён', { autoClose: 1500 })
+  } catch (error) {
+    toast.error('Ошибка при обновлении прогресса')
+  }
 }
 
 async function checkDone() {
-  editableBook.value.progress = 100
-  await booksStore.updateBook(book.value.id, { progress: 100 })
-  book.value.progress = 100
+  try {
+    editableBook.value.progress = 100
+    await booksStore.updateBook(book.value.id, { progress: 100 })
+    book.value.progress = 100
+    toast.success('Книга отмечена как прочитанная', { autoClose: 2000 })
+  } catch (error) {
+    toast.error('Не удалось отметить книгу как прочитанную')
+  }
 }
 
 async function confirmDelete() {
-  const confirmed = confirm(`Вы действительно хотите удалить "${book.value.title}"?`)
-  if (!confirmed) return
-
-  await booksStore.deleteBook(book.value.id)
-  router.push('/library')
+  try {
+    await booksStore.deleteBook(book.value.id)
+    toast.success('Книга удалена', { autoClose: 2000 })
+    router.push('/library')
+  } catch (error) {
+    toast.error('Ошибка при удалении книги')
+  }
 }
 </script>
 
@@ -258,6 +293,7 @@ async function confirmDelete() {
     border: none;
     padding: 0;
     cursor: pointer;
+    color: inherit;
     transition: opacity 0.3s ease;
 }
 .book__edit:hover {
@@ -293,14 +329,14 @@ async function confirmDelete() {
     --star-stroke: #ffb400;
 }
 
-        @media(max-width: 639px) {
-.book {
-    grid-template-columns: 1fr;
+@media(max-width: 639px) {
+    .book {
+        grid-template-columns: 1fr;
+    }
+    .book__note {
+        grid-column: auto;
+        grid-row: auto;
+    }
 }
-.book__note {
-    grid-column: auto;
-    grid-row: auto;
-}
-  }
 
 </style>

@@ -111,8 +111,8 @@
 
     .loader {
         display: inline-block;
-        border: 2px solid transparent;
-        border-top: 2px solid inherit;
+        border: 2px solid currentColor;
+        border-top: 2px solid transparent;
         border-radius: 50%;
         width: 20px;
         height: 20px;

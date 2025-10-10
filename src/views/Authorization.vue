@@ -26,6 +26,7 @@
             type="email"
             label="Электронная почта"
             placeholder="example@email.com"
+            :error="emailError"
           />
 
           <CustomInput
@@ -33,9 +34,10 @@
             type="password"
             label="Пароль"
             placeholder="Введите пароль"
+            :error="passwordError"
           />
 
-          <Button text="Войти" :icon="enterIcon" type="submit"/>
+          <Button text="Войти" :icon="enterIcon" :loading="loading" type="submit"/>
         </form>
 
           <div class="entry__divider">или</div>
@@ -58,6 +60,7 @@ import CustomInput from '@/components/CustomInput.vue'
 import Button from '@/components/Button.vue'
 import { supabase } from '@/supabase'
 import { useRouter } from 'vue-router'
+import { toast } from "vue3-toastify"
 
 const enterIcon = new URL('@/assets/svg/enter.svg', import.meta.url).href
 const arrowIcon = new URL('@/assets/svg/arrow.svg', import.meta.url).href
@@ -69,20 +72,35 @@ const password = ref('')
 const error = ref('')
 const loading = ref(false)
 
-async function loginUser() {
-  error.value = ''
-  loading.value = true
+const emailError = ref(false)
+const passwordError = ref(false)
 
+async function loginUser() {
+  emailError.value = false
+  passwordError.value = false
+
+  if (!email.value || email.value.length < 3) {
+    emailError.value = true
+    toast("Введите корректный email", { type: "error", autoClose: 2000 })
+    return
+  }
+  if (!password.value || password.value.length < 6) {
+    passwordError.value = true
+    toast("Пароль должен быть минимум 6 символов", { type: "error", autoClose: 2000 })
+    return
+  }
+
+  loading.value = true
   const { data, error: signInError } = await supabase.auth.signInWithPassword({
     email: email.value,
     password: password.value,
   })
-
   loading.value = false
 
   if (signInError) {
-    error.value = signInError.message
+    toast(signInError.message, { type: "error", autoClose: 2000 })
   } else if (data?.user) {
+    toast("Вы успешно вошли!", { type: "success", autoClose: 1500 })
     router.push('/')
   }
 }
@@ -91,5 +109,9 @@ async function loginUser() {
 <style scoped>
   .entry__img::after {
     background: linear-gradient(0deg, rgba(11, 79, 74, 0.2) 0%, rgba(11, 79, 74, 0) 100%);
+  }
+  .entry__btn:hover,
+  .entry__btn:focus {
+      border-color: var(--color-green);
   }
 </style>

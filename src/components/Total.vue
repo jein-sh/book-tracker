@@ -30,44 +30,38 @@
 </script>
 
 <style scoped>
-    .total {
-        display: flex;
-        gap: 12px;
-        padding: 16px;
-    }
-
-    .total__item {
-        flex: 1;
-        text-align: center;
-    }
-
-    .total__num {
-        display: block;
-        font-weight: 600;
-        font-size: 18px;
-        line-height: 28px;
-    }
-
-    .total__item:nth-child(1) .total__num {
-        color: #00A63E;
-    }
-
-    .total__item:nth-child(2) .total__num {
-        color: #155DFC;
-    }
-
-    .total__item:nth-child(3) .total__num {
-        color: #E17100;
-    }
-
-    .total__text {
-        font-size: 12px;
-        line-height: 16px;
-        color: var(--color-dark);
-    }
-    .total--big  .total__num{
-        font-size: 24px;
-        line-height: 32px;
-    }
+.total {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+}
+.total__item {
+    flex: 1;
+    text-align: center;
+}
+.total__num {
+    display: block;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 28px;
+}
+.total__item:nth-child(1) .total__num {
+    color: var(--color-green2);
+}
+.total__item:nth-child(2) .total__num {
+    color: var(--color-blue);
+}
+.total__item:nth-child(3) .total__num {
+    color: var(--color-orange);
+}
+.total__text {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--color-dark);
+}
+.total--big  .total__num{
+    font-size: 24px;
+    line-height: 32px;
+}
 </style>
 

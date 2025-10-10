@@ -28,32 +28,47 @@
           <CustomInput
             v-model="name"
             type="text"
+            name="name"
             label="Имя"
             placeholder="Ваше имя"
+            :error="errorInput.name"
           />
 
           <CustomInput
             v-model="email"
             type="email"
+            name="email"
             label="Электронная почта"
             placeholder="example@email.com"
+            :error="errorInput.email"
           />
 
           <CustomInput
             v-model="password"
             type="password"
+            name="password"
             label="Пароль"
             placeholder="Минимум 6 символов"
+            :error="errorInput.password"
           />
 
           <CustomInput
             v-model="confirmPassword"
             type="password"
+            name="confirm_password"
             label="Подтвердите пароль"
             placeholder="Повторите пароль"
+            :error="errorInput.confirmPassword"
           />
 
-          <Button text="Создать аккаунт" :icon="accountIcon" type="submit" mod="violet"/>
+          <Button 
+            text="Создать аккаунт" 
+            :icon="accountIcon" 
+            type="submit" 
+            mod="violet"
+            :loading="loading"
+            :disabled="loading"
+          />
         </form>
         <div class="entry__divider">или</div>
 
@@ -73,13 +88,14 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
 import Logo from '@/components/Logo.vue'
 import CustomInput from '@/components/CustomInput.vue'
 import Button from '@/components/Button.vue'
-import { supabase } from '@/supabase'
 
+import { ref, reactive} from 'vue'
+import { supabase } from '@/supabase'
 import { useRouter } from 'vue-router'
+import { toast } from "vue3-toastify"
 
 const accountIcon = new URL('@/assets/svg/account.svg', import.meta.url).href
 const arrowIcon = new URL('@/assets/svg/arrow.svg', import.meta.url).href
@@ -90,22 +106,50 @@ const name = ref('')
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
-const error = ref('')
-const success = ref(false)
 const loading = ref(false)
 
-async function registerUser() {
-  error.value = ''
-  success.value = false
+const errorInput = reactive({
+  name: false,
+  email: false,
+  password: false,
+  confirmPassword: false
+})
 
-  if (password.value !== confirmPassword.value) {
-    error.value = 'Пароли не совпадают'
-    return
+const validateForm = () => {
+  let isValid = true
+  errorInput.name = name.value.trim().length < 3
+  if (errorInput.name) {
+    toast("Имя должно содержать минимум 3 символа", { type: "error", autoClose: 2000 })
+    isValid = false
   }
+
+  errorInput.email = !email.value.includes('@')
+  if (errorInput.email) {
+    toast("Введите корректный email", { type: "error", autoClose: 2000 })
+    isValid = false
+  }
+
+  errorInput.password = password.value.length < 6
+  if (errorInput.password) {
+    toast("Пароль должен быть минимум 6 символов", { type: "error", autoClose: 2000 })
+    isValid = false
+  }
+
+  errorInput.confirmPassword = confirmPassword.value !== password.value
+  if (errorInput.confirmPassword) {
+    toast("Пароли не совпадают", { type: "error", autoClose: 2000 })
+    isValid = false
+  }
+
+  return isValid
+}
+
+async function registerUser() {
+  if (!validateForm()) return
 
   loading.value = true
 
-  const { data, error: supaError } = await supabase.auth.signUp({
+  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
     email: email.value,
     password: password.value,
     options: {
@@ -113,20 +157,34 @@ async function registerUser() {
     },
   })
 
-  loading.value = false
-
-  if (supaError) {
-    error.value = supaError.message
-  } else {
-    success.value = true
-    name.value = email.value = password.value = confirmPassword.value = ''
-    router.push('/login')
+  if (signUpError) {
+    toast("Ошибка регистрации: " + signUpError.message, { type: "error", autoClose: 2500 })
+    loading.value = false
+    return
   }
+
+  const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+    email: email.value,
+    password: password.value,
+  })
+
+  loading.value = false
+  if (signInError) {
+    toast("Не удалось войти: " + signInError.message, { type: "error", autoClose: 2500 })
+    return
+  }
+  toast("Регистрация и вход успешны!", { type: "success", autoClose: 2000 })
+  name.value = email.value = password.value = confirmPassword.value = ''
+  router.push('/') 
 }
 </script>
 
 <style scoped>
   .entry__img::after {
     background: linear-gradient(0deg, rgba(89, 22, 139, 0.2) 0%, rgba(89, 22, 139, 0) 100%);
+  }
+  .entry__btn:hover,
+  .entry__btn:focus {
+      border-color: var(--color-violet);
   }
 </style>

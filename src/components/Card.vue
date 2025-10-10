@@ -33,7 +33,7 @@ const starIcon = new URL('@/assets/svg/star.svg', import.meta.url).href
 
 const router = useRouter()
 
-function goToDetail() {
+const goToDetail = () => {
   router.push({ name: 'book', params: { id: props.book.id } })
 }
 

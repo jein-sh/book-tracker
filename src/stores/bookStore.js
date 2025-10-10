@@ -36,7 +36,6 @@ export const useBooksStore = defineStore('books', {
         async addBook(book) {
             const auth = useAuthStore()
             if (!auth.user) {
-                console.error('❌ Пользователь не найден, книга не добавлена')
                 return
             }
 
@@ -49,7 +48,6 @@ export const useBooksStore = defineStore('books', {
             else if (data && data.length) {
                 this.books.unshift(data[0])
                 this.filteredBooks.unshift(data[0])
-                console.log('✅ Книга добавлена:', data[0])
             }
         },
 
@@ -59,11 +57,6 @@ export const useBooksStore = defineStore('books', {
                 .update(updates)
                 .eq('id', id)
                 .select()
-
-            if (error) {
-                console.error('Ошибка при обновлении книги:', error)
-                return
-            }
 
             if (data && data.length) {
                 const index = this.books.findIndex(b => b.id === id)

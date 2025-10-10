@@ -30,10 +30,13 @@
         </button>
       </div>
 
-      <div class="books" v-if="displayedBooks.length">
-        <Card v-for="book in displayedBooks" :key="book.id" :book="book" :id="book.id"/>
+      <div v-if="loading">Загрузка книг...</div>
+      <div v-else>
+        <div class="books" v-if="displayedBooks.length">
+          <Card v-for="book in displayedBooks" :key="book.id" :book="book" :id="book.id"/>
+        </div>
+        <p v-else>Книг нет</p>
       </div>
-      <p v-else>Книг нет</p>
 
       <Total isBig />
 
@@ -50,11 +53,14 @@ import Card from '@/components/Card.vue'
 import Total from '@/components/Total.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useBooksStore } from '@/stores/bookStore'
+import { toast } from 'vue3-toastify'
+import 'vue3-toastify/dist/index.css'
 
 const booksStore = useBooksStore()
 
 const currentFilter = ref('all')
 const searchQuery = ref('')
+const loading = ref(true)
 
 const filters = [
   { label: 'Все', value: 'all' },
@@ -64,10 +70,14 @@ const filters = [
 ]
 
 onMounted(async () => {
-
-  await booksStore.fetchBooks()
+  try {
+    await booksStore.fetchBooks()
+  } catch (error) {
+    toast.error('Ошибка при загрузке книг')
+  } finally {
+    loading.value = false
+  }
 })
-
 
 const displayedBooks = computed(() => {
   const query = searchQuery.value.toLowerCase().trim()
@@ -116,22 +126,22 @@ function getCount(filter) {
   align-items: center;
   padding: 5px 13px;
   background: rgba(255, 255, 255, 0.8);
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--color-light);
   backdrop-filter: blur(4px);
   border-radius: 8px;
-  font-family: 'Inter';
+  font-family: 'Inter', 'Arial', sans-serif;
   font-weight: 500;
   font-size: 14px;
   line-height: 20px;
-  color: #0A0A0A;
+  color: var(--color-dark2);
   cursor: pointer;
   transition: color 0.3s ease, background 0.3s ease, border-color 0.3s ease;
 }
 .filter__btn.active,
 .filter__btn:hover {
-  background: #00BBA7;
-  color: #fff;
-  border-color: #00BBA7;
+  background: var(--color-green);
+  color: var(--color-white);
+  border-color: var(--color-green);
 }
 .filter__btn-total {
   padding: 3px 9px;
@@ -150,7 +160,7 @@ function getCount(filter) {
   align-items: center;
   height: 48px;
   background: rgba(255, 255, 255, 0.8);
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--color-light);
   backdrop-filter: blur(4px);
   border-radius: 8px;
   padding: 14px 12px;
@@ -166,6 +176,15 @@ function getCount(filter) {
 }
 .search input:focus {
   outline: none;
+}
+.no-icon::-webkit-search-decoration,
+.no-icon::-webkit-search-cancel-button,
+.no-icon::-webkit-search-results-button,
+.no-icon::-webkit-search-results-decoration {
+  display: none;
+}
+.no-icon[type="search"] {
+  -moz-appearance: textfield;
 }
 .books {
   display: grid;
