@@ -120,12 +120,24 @@ export const useBooksStore = defineStore('books', {
             if (!file) return null;
 
             const auth = useAuthStore();
+            if (!auth.user) {
+                await auth.fetchUser();
+            }
+            if (!auth.user) {
+                console.error('Ошибка при загрузке обложки: пользователь не авторизован');
+                return null;
+            }
+
             const safeName = sanitizeFileName(file.name)
             const fileName = `${auth.user.id}-${Date.now()}-${safeName}`;
 
             const { data, error } = await supabase.storage
                 .from('covers')
-                .upload(fileName, file);
+                .upload(fileName, file, {
+                    cacheControl: '3600',
+                    upsert: false,
+                    contentType: file.type || 'image/jpeg',
+                });
 
             if (error) {
                 console.error('Ошибка при загрузке обложки:', error);

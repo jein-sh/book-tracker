@@ -29,7 +29,7 @@
                  @click="goToDetail(book.id)"
               >
                 <div class="reading__card-img">
-                  <img :src="book.image_url" :alt="book.title">
+                  <img :src="book.image_url || coverPlaceholder" :alt="book.title">
                 </div>
                 <div class="reading__card-info">
                   <div class="reading__card-title">{{ book.title }}</div>
@@ -88,6 +88,7 @@ import { useGoalsStore } from '@/stores/goalStore'
 const starIcon = new URL('@/assets/svg/star.svg', import.meta.url).href
 const booksIcon = new URL('@/assets/svg/books.svg', import.meta.url).href
 const plusIcon = new URL('@/assets/svg/plus.svg', import.meta.url).href
+const coverPlaceholder = `${import.meta.env.BASE_URL}img/cover1.png`
 
 const year = new Date().getFullYear()
 

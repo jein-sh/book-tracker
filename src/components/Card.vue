@@ -2,7 +2,7 @@
   <div class="card" :id="id" @click="goToDetail">
     <div class="card__img">
       <img
-        :src="book.image_url || '/img/cover-placeholder.png'"
+        :src="book.image_url || coverPlaceholder"
         :alt="book.title || 'Без названия'"
       />
     </div>
@@ -30,6 +30,7 @@ import Progress from '@/components/Progress.vue'
 import { useRouter } from 'vue-router'
 
 const starIcon = new URL('@/assets/svg/star.svg', import.meta.url).href
+const coverPlaceholder = `${import.meta.env.BASE_URL}img/cover1.png`
 
 const router = useRouter()
 

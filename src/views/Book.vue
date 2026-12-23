@@ -4,7 +4,7 @@
       <div v-if="book" class="container book" :id="id">
         <div class="book__head">
             <div class="book__img">
-                <img :src="book.image_url" :alt="book.title">
+                <img :src="book.image_url || coverPlaceholder" :alt="book.title">
             </div>
             <div class="book__info">
                 <div class="book__title">{{ book.title }}</div>
@@ -92,6 +92,7 @@ import Sidebar from '@/components/Sidebar.vue';
 const checkIcon = new URL('@/assets/svg/check.svg', import.meta.url).href
 const editIcon = new URL('@/assets/svg/edit.svg', import.meta.url).href
 const ratingIcon = new URL('@/assets/svg/rating-star.svg', import.meta.url).href
+const coverPlaceholder = `${import.meta.env.BASE_URL}img/cover1.png`
 
 const route = useRoute()
 const router = useRouter()
